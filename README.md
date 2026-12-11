@@ -2,6 +2,10 @@
 
 NLP pipeline and Streamlit app for evaluating three detection approaches—**Rule-Based (Regex)**, **Machine Learning (TF-IDF + Logistic Regression)**, and **Large Language Models (Gemini + local HuggingFace fallback)**—on 100 debt collection call transcripts.
 
+- **Live App:** https://profanity-detection-app.streamlit.app
+- **Technical Report:** `reports/Technical_Report_Loan_Collection_NLP.pdf`
+- **Author:** `yashavsarmal30`
+
 ## Tasks
 
 1. **Profanity Detection:** Flag conversations with profane or abusive language and attribute detections separately to **Agent** vs. **Customer**.
@@ -142,5 +146,10 @@ streamlit run app.py
 
 For Streamlit Community Cloud, point the app entrypoint to `app.py` and optionally set `GEMINI_API_KEY` under **App Settings -> Secrets**.
 
+- **Deployed App:** https://profanity-detection-app.streamlit.app
+
 ### Technical Report
 Full evaluation report and charts: `reports/Technical_Report_Loan_Collection_NLP.pdf`
+
+### Author
+- **yashavsarmal30**
