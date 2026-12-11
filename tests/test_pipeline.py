@@ -7,7 +7,9 @@ import pytest
 
 from src.data_loader import load_conversation_file, parse_conversation
 from src.llm_analyzer import (
+    _CLIENT_CACHE,
     _extract_json_block,
+    _get_client,
     detect_compliance_llm,
     detect_profanity_llm,
     resolve_provider_and_key,
@@ -124,3 +126,13 @@ def test_llm_fallback_and_mocked_gemini():
         res_c = detect_compliance_llm(u1, "CALL_0001", provider="gemini", api_key="fake-key")
         assert not res_c.violation_present
         assert res_c.verification_completed
+
+
+def test_llm_client_caching():
+    _CLIENT_CACHE.clear()
+    c1 = _get_client("openai", "key-a")
+    c2 = _get_client("openai", "key-a")
+    c3 = _get_client("openai", "key-b")
+    assert c1 is c2
+    assert c1 is not c3
+    _CLIENT_CACHE.clear()

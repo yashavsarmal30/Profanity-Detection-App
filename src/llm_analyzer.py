@@ -157,16 +157,39 @@ def _estimate_cost(provider: str, prompt_tokens: int, completion_tokens: int) ->
     return (prompt_tokens * in_price + completion_tokens * out_price) / 1_000_000.0
 
 
+_CLIENT_CACHE: Dict[Tuple[str, str, Optional[str]], Any] = {}
+
+
+def _get_client(provider: str, api_key: str, base_url: Optional[str] = None) -> Any:
+    """Return a cached SDK client instance per (provider, api_key, base_url) to reuse HTTP/TLS connections."""
+    cache_key = (provider, api_key, base_url)
+    if cache_key not in _CLIENT_CACHE:
+        if provider == "gemini":
+            from google import genai
+            _CLIENT_CACHE[cache_key] = genai.Client(api_key=api_key)
+        elif provider == "openai":
+            from openai import OpenAI
+            _CLIENT_CACHE[cache_key] = OpenAI(api_key=api_key, base_url=base_url) if base_url else OpenAI(api_key=api_key)
+        elif provider == "groq":
+            from groq import Groq
+            _CLIENT_CACHE[cache_key] = Groq(api_key=api_key)
+        elif provider == "anthropic":
+            from anthropic import Anthropic
+            _CLIENT_CACHE[cache_key] = Anthropic(api_key=api_key)
+        else:
+            raise ValueError(f"Unsupported client provider: {provider}")
+    return _CLIENT_CACHE[cache_key]
+
+
 def _call_gemini(
     system_prompt: str,
     user_prompt: str,
     api_key: str,
     model: str,
 ) -> Tuple[str, int, int]:
-    from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    client = _get_client("gemini", api_key)
     response = client.models.generate_content(
         model=model,
         contents=user_prompt,
@@ -189,9 +212,7 @@ def _call_openai_compatible(
     model: str,
     base_url: Optional[str] = None,
 ) -> Tuple[str, int, int]:
-    from openai import OpenAI
-
-    client = OpenAI(api_key=api_key, base_url=base_url) if base_url else OpenAI(api_key=api_key)
+    client = _get_client("openai", api_key, base_url=base_url)
     kwargs: Dict[str, Any] = {
         "model": model,
         "temperature": 0.0,
@@ -216,9 +237,7 @@ def _call_groq(
     api_key: str,
     model: str,
 ) -> Tuple[str, int, int]:
-    from groq import Groq
-
-    client = Groq(api_key=api_key)
+    client = _get_client("groq", api_key)
     resp = client.chat.completions.create(
         model=model,
         temperature=0.0,
@@ -241,9 +260,7 @@ def _call_anthropic(
     api_key: str,
     model: str,
 ) -> Tuple[str, int, int]:
-    from anthropic import Anthropic
-
-    client = Anthropic(api_key=api_key)
+    client = _get_client("anthropic", api_key)
     resp = client.messages.create(
         model=model,
         max_tokens=512,
