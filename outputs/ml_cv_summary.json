@@ -1,0 +1,94 @@
+{
+  "stratified_5fold": {
+    "profanity_overall": {
+      "accuracy": 0.98,
+      "precision": 1.0,
+      "recall": 0.9333333333333333,
+      "f1": 0.9655172413793104,
+      "tp": 28,
+      "fp": 0,
+      "fn": 2,
+      "tn": 70
+    },
+    "profanity_agent": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "tn": 85
+    },
+    "profanity_customer": {
+      "accuracy": 0.98,
+      "precision": 1.0,
+      "recall": 0.8666666666666667,
+      "f1": 0.9285714285714286,
+      "tp": 13,
+      "fp": 0,
+      "fn": 2,
+      "tn": 85
+    },
+    "compliance_violation": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 80
+    },
+    "avg_profanity_latency_ms": 9.015391000002637,
+    "avg_compliance_latency_ms": 13.500759000012295
+  },
+  "template_grouped_5fold": {
+    "profanity_overall": {
+      "accuracy": 0.92,
+      "precision": 1.0,
+      "recall": 0.7333333333333333,
+      "f1": 0.8461538461538461,
+      "tp": 22,
+      "fp": 0,
+      "fn": 8,
+      "tn": 70
+    },
+    "profanity_agent": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "tn": 85
+    },
+    "profanity_customer": {
+      "accuracy": 0.87,
+      "precision": 0.5833333333333334,
+      "recall": 0.4666666666666667,
+      "f1": 0.5185185185185185,
+      "tp": 7,
+      "fp": 5,
+      "fn": 8,
+      "tn": 80
+    },
+    "compliance_violation": {
+      "accuracy": 0.91,
+      "precision": 0.7391304347826086,
+      "recall": 0.85,
+      "f1": 0.7906976744186046,
+      "tp": 17,
+      "fp": 6,
+      "fn": 3,
+      "tn": 74
+    },
+    "avg_profanity_latency_ms": 7.4966339999946285,
+    "avg_compliance_latency_ms": 11.620476000000508
+  },
+  "model_sizes_kb": {
+    "profanity_pipeline": 66.14,
+    "compliance_utterance_pipeline": 153.0
+  }
+}
