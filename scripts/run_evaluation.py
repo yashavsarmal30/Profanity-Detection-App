@@ -157,6 +157,11 @@ def main() -> None:
     parser.add_argument("--local-hf-model", default=DEFAULT_MODELS["local_hf"], help="HuggingFace model ID for local fallback")
     parser.add_argument("--llm-limit", type=int, default=None, help="Optional limit on calls for LLM eval")
     parser.add_argument("--skip-llm", action="store_true", help="Skip LLM evaluation and only build Rule-Based + ML metrics")
+    parser.add_argument(
+        "--use-cached-llm",
+        action="store_true",
+        help="Reuse existing outputs/llm_predictions.csv instead of calling the LLM API again",
+    )
     args = parser.parse_args()
 
     os.makedirs("outputs", exist_ok=True)
@@ -193,15 +198,19 @@ def main() -> None:
     }
 
     if not args.skip_llm:
-        llm_df = evaluate_llm(
-            call_df,
-            conversations,
-            provider=args.llm_provider,
-            model=args.llm_model,
-            local_model_name=args.local_hf_model,
-            limit=args.llm_limit,
-        )
-        llm_df.to_csv("outputs/llm_predictions.csv", index=False)
+        cached_llm_path = "outputs/llm_predictions.csv"
+        if args.use_cached_llm and os.path.exists(cached_llm_path):
+            llm_df = pd.read_csv(cached_llm_path)
+        else:
+            llm_df = evaluate_llm(
+                call_df,
+                conversations,
+                provider=args.llm_provider,
+                model=args.llm_model,
+                local_model_name=args.local_hf_model,
+                limit=args.llm_limit,
+            )
+            llm_df.to_csv(cached_llm_path, index=False)
         prov_label = str(llm_df["provider_used"].iloc[0])
         model_label = str(llm_df["model_used"].iloc[0])
         metric_rows.extend(

@@ -142,11 +142,14 @@
       "CALL_0035",
       "CALL_0039",
       "CALL_0040",
+      "CALL_0062",
       "CALL_0068",
       "CALL_0075",
       "CALL_0087",
       "CALL_0088",
-      "CALL_0099"
+      "CALL_0092",
+      "CALL_0099",
+      "CALL_0100"
     ],
     "compliance_violation_calls": [
       "CALL_0004",

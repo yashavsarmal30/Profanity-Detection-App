@@ -38,35 +38,31 @@ def utterances_to_dataframe(utterances: List[Utterance]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build_profanity_pipeline(c_reg: float = 2.0) -> Pipeline:
-    """Build an utterance-level TF-IDF (word + char n-grams) + LogisticRegression pipeline."""
+def build_profanity_pipeline(
+    c_reg: float = 0.5,
+    ngram_range: Tuple[int, int] = (1, 2),
+    min_df: int = 2,
+    max_features: int = 3000,
+) -> Pipeline:
+    """Build a regularized word TF-IDF (1-2 n-gram) + LogisticRegression pipeline.
+
+    Omits speaker OHE and character n-grams to prevent overfitting to template-specific
+    speaker priors or clean subword fragments (e.g., 'stop calling me').
+    """
     preprocessor = ColumnTransformer(
         transformers=[
             (
                 "word_tfidf",
                 TfidfVectorizer(
-                    ngram_range=(1, 3),
+                    ngram_range=ngram_range,
                     analyzer="word",
                     sublinear_tf=True,
                     lowercase=True,
-                    min_df=1,
-                    max_features=4000,
+                    min_df=min_df,
+                    max_features=max_features,
                 ),
                 "text",
             ),
-            (
-                "char_tfidf",
-                TfidfVectorizer(
-                    ngram_range=(3, 5),
-                    analyzer="char_wb",
-                    sublinear_tf=True,
-                    lowercase=True,
-                    min_df=2,
-                    max_features=5000,
-                ),
-                "text",
-            ),
-            ("speaker_ohe", OneHotEncoder(handle_unknown="ignore"), ["speaker"]),
         ]
     )
     return Pipeline(
@@ -85,18 +81,22 @@ def build_profanity_pipeline(c_reg: float = 2.0) -> Pipeline:
     )
 
 
-def build_compliance_pipeline(c_reg: float = 2.5) -> Pipeline:
-    """Build a context-aware dialogue-act classifier for Task 2 sequential compliance."""
+def build_compliance_pipeline(
+    c_reg: float = 0.5,
+    ngram_range: Tuple[int, int] = (1, 2),
+    min_df: int = 1,
+) -> Pipeline:
+    """Build a regularized context-aware dialogue-act classifier for Task 2."""
     preprocessor = ColumnTransformer(
         transformers=[
             (
                 "word_tfidf",
                 TfidfVectorizer(
-                    ngram_range=(1, 3),
+                    ngram_range=ngram_range,
                     analyzer="word",
                     sublinear_tf=True,
                     lowercase=True,
-                    min_df=1,
+                    min_df=min_df,
                     max_features=4000,
                 ),
                 "text",
@@ -227,8 +227,8 @@ def detect_compliance_ml(
     call_id: str = "CALL",
     model: Optional[Pipeline] = None,
     model_path: str = DEFAULT_COMPLIANCE_MODEL_PATH,
-    disclosure_threshold: float = 0.45,
-    verif_threshold: float = 0.45,
+    disclosure_threshold: float = 0.40,
+    verif_threshold: float = 0.35,
 ) -> ComplianceResult:
     """Predict compliance violations using ML dialogue-act probabilities + causal state transition."""
     t0 = time.perf_counter()
@@ -274,12 +274,12 @@ def detect_compliance_ml(
                     )
                     max_violation_score = max(max_violation_score, p_disc)
 
-            if p_req >= verif_threshold and pred_act == "VERIFICATION_REQUEST":
+            if p_req >= verif_threshold and (pred_act == "VERIFICATION_REQUEST" or p_req >= 0.40):
                 verification_requested = True
 
         elif u.speaker == "Customer":
             if verification_requested and not verification_completed:
-                if p_resp >= verif_threshold and pred_act == "VERIFICATION_RESPONSE":
+                if p_resp >= verif_threshold:
                     verification_completed = True
                     verification_turn = u.index
 

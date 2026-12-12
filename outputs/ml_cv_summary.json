@@ -1,13 +1,13 @@
 {
   "stratified_5fold": {
     "profanity_overall": {
-      "accuracy": 0.98,
+      "accuracy": 1.0,
       "precision": 1.0,
-      "recall": 0.9333333333333333,
-      "f1": 0.9655172413793104,
-      "tp": 28,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 30,
       "fp": 0,
-      "fn": 2,
+      "fn": 0,
       "tn": 70
     },
     "profanity_agent": {
@@ -21,14 +21,14 @@
       "tn": 85
     },
     "profanity_customer": {
-      "accuracy": 0.98,
-      "precision": 1.0,
-      "recall": 0.8666666666666667,
-      "f1": 0.9285714285714286,
-      "tp": 13,
-      "fp": 0,
-      "fn": 2,
-      "tn": 85
+      "accuracy": 0.99,
+      "precision": 0.9375,
+      "recall": 1.0,
+      "f1": 0.967741935483871,
+      "tp": 15,
+      "fp": 1,
+      "fn": 0,
+      "tn": 84
     },
     "compliance_violation": {
       "accuracy": 1.0,
@@ -40,18 +40,123 @@
       "fn": 0,
       "tn": 80
     },
-    "avg_profanity_latency_ms": 9.015391000002637,
-    "avg_compliance_latency_ms": 13.500759000012295
+    "avg_profanity_latency_ms": 1.8537640000067768,
+    "avg_compliance_latency_ms": 6.1123529999713355,
+    "overfitting_check": {
+      "profanity_mean_train_f1": 1.0,
+      "profanity_val_f1": 1.0,
+      "profanity_train_val_gap": 0.0,
+      "compliance_mean_train_f1": 1.0,
+      "compliance_val_f1": 1.0,
+      "compliance_train_val_gap": 0.0
+    },
+    "fold_tuned_configs": [
+      {
+        "fold": 0,
+        "profanity": {
+          "c_reg": 0.5,
+          "min_df": 2,
+          "threshold": 0.45,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.8929,
+          "gap": 0.1071
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 1.0,
+          "gap": 0.0
+        }
+      },
+      {
+        "fold": 1,
+        "profanity": {
+          "c_reg": 0.25,
+          "min_df": 2,
+          "threshold": 0.45,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.9,
+          "gap": 0.1
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.7442,
+          "gap": 0.2558
+        }
+      },
+      {
+        "fold": 2,
+        "profanity": {
+          "c_reg": 0.25,
+          "min_df": 2,
+          "threshold": 0.5,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 1.0,
+          "gap": 0.0
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.8,
+          "gap": 0.2
+        }
+      },
+      {
+        "fold": 3,
+        "profanity": {
+          "c_reg": 0.5,
+          "min_df": 1,
+          "threshold": 0.45,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.9483,
+          "gap": 0.0517
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.8571,
+          "gap": 0.1429
+        }
+      },
+      {
+        "fold": 4,
+        "profanity": {
+          "c_reg": 0.25,
+          "min_df": 2,
+          "threshold": 0.45,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.9138,
+          "gap": 0.0862
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.9032,
+          "gap": 0.0968
+        }
+      }
+    ]
   },
   "template_grouped_5fold": {
     "profanity_overall": {
-      "accuracy": 0.92,
+      "accuracy": 1.0,
       "precision": 1.0,
-      "recall": 0.7333333333333333,
-      "f1": 0.8461538461538461,
-      "tp": 22,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 30,
       "fp": 0,
-      "fn": 8,
+      "fn": 0,
       "tn": 70
     },
     "profanity_agent": {
@@ -65,30 +170,153 @@
       "tn": 85
     },
     "profanity_customer": {
-      "accuracy": 0.87,
-      "precision": 0.5833333333333334,
-      "recall": 0.4666666666666667,
-      "f1": 0.5185185185185185,
-      "tp": 7,
+      "accuracy": 0.95,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571428571428571,
+      "tp": 15,
       "fp": 5,
-      "fn": 8,
+      "fn": 0,
       "tn": 80
     },
     "compliance_violation": {
-      "accuracy": 0.91,
-      "precision": 0.7391304347826086,
-      "recall": 0.85,
-      "f1": 0.7906976744186046,
-      "tp": 17,
-      "fp": 6,
-      "fn": 3,
-      "tn": 74
+      "accuracy": 0.96,
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1": 0.9090909090909091,
+      "tp": 20,
+      "fp": 4,
+      "fn": 0,
+      "tn": 76
     },
-    "avg_profanity_latency_ms": 7.4966339999946285,
-    "avg_compliance_latency_ms": 11.620476000000508
+    "avg_profanity_latency_ms": 1.9465790000094785,
+    "avg_compliance_latency_ms": 6.538151000004291,
+    "overfitting_check": {
+      "profanity_mean_train_f1": 1.0,
+      "profanity_val_f1": 1.0,
+      "profanity_train_val_gap": 0.0,
+      "compliance_mean_train_f1": 1.0,
+      "compliance_val_f1": 0.9091,
+      "compliance_train_val_gap": 0.0909
+    },
+    "fold_tuned_configs": [
+      {
+        "fold": 0,
+        "profanity": {
+          "c_reg": 0.25,
+          "min_df": 2,
+          "threshold": 0.45,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.9,
+          "gap": 0.1
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 1.0,
+          "gap": 0.0
+        }
+      },
+      {
+        "fold": 1,
+        "profanity": {
+          "c_reg": 0.25,
+          "min_df": 2,
+          "threshold": 0.5,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.6908,
+          "gap": 0.3092
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.6,
+          "gap": 0.4
+        }
+      },
+      {
+        "fold": 2,
+        "profanity": {
+          "c_reg": 1.0,
+          "min_df": 2,
+          "threshold": 0.45,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.9839,
+          "gap": 0.0161
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 1.0,
+          "gap": 0.0
+        }
+      },
+      {
+        "fold": 3,
+        "profanity": {
+          "c_reg": 0.5,
+          "min_df": 1,
+          "threshold": 0.45,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 1.0,
+          "gap": 0.0
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.6977,
+          "gap": 0.3023
+        }
+      },
+      {
+        "fold": 4,
+        "profanity": {
+          "c_reg": 0.25,
+          "min_df": 2,
+          "threshold": 0.5,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.6581,
+          "gap": 0.3419
+        },
+        "compliance": {
+          "c_reg": 0.25,
+          "disclosure_threshold": 0.4,
+          "verif_threshold": 0.35,
+          "inner_train_f1": 1.0,
+          "inner_val_f1": 0.9677,
+          "gap": 0.0323
+        }
+      }
+    ]
+  },
+  "final_tuned_hyperparameters": {
+    "profanity": {
+      "c_reg": 0.25,
+      "min_df": 2,
+      "threshold": 0.5,
+      "inner_train_f1": 1.0,
+      "inner_val_f1": 1.0,
+      "gap": 0.0
+    },
+    "compliance": {
+      "c_reg": 0.25,
+      "disclosure_threshold": 0.4,
+      "verif_threshold": 0.35,
+      "inner_train_f1": 1.0,
+      "inner_val_f1": 0.9091,
+      "gap": 0.0909
+    }
   },
   "model_sizes_kb": {
-    "profanity_pipeline": 66.14,
-    "compliance_utterance_pipeline": 153.0
+    "profanity_pipeline": 14.17,
+    "compliance_utterance_pipeline": 135.35
   }
 }
