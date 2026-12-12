@@ -28,6 +28,8 @@ def test_parse_conversation_validation():
         parse_conversation([], "EMPTY")
     with pytest.raises(ValueError):
         parse_conversation([{"speaker": "Bot", "text": "Hi", "stime": 0.0, "etime": 1.0}], "BAD_SPK")
+    with pytest.raises(ValueError):
+        parse_conversation([{"speaker": "Agent", "text": "Hi", "stime": 5.0, "etime": 1.0}], "BAD_TIME")
 
 
 def test_rule_based_profanity_speaker_and_scunthorpe():

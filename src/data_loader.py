@@ -35,6 +35,10 @@ def parse_conversation(raw_data: Any, call_id: str = "UPLOADED_CALL") -> List[Ut
         text = str(item["text"]).strip()
         stime = float(item["stime"])
         etime = float(item["etime"])
+        if stime > etime:
+            raise ValueError(
+                f"{call_id}: Utterance {idx} has invalid timestamps (stime {stime} > etime {etime})."
+            )
         utterances.append(
             Utterance(index=idx, speaker=speaker, text=text, stime=stime, etime=etime)  # type: ignore[arg-type]
         )
