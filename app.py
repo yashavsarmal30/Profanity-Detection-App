@@ -196,7 +196,7 @@ def _render_sidebar() -> dict:
     with st.sidebar:
         st.header("LLM Configuration")
         st.caption(
-            "Applies only when LLM is selected. Rule-Based and Machine Learning run locally without API keys."
+            "Note: Do not add API key it is already added via envs. Its optional, The app still works with all 3 implementations "
         )
 
         provider_choice = st.selectbox(
@@ -222,15 +222,20 @@ def _render_sidebar() -> dict:
         }
 
         api_key = ""
+        server_key = env_key_lookup.get(provider_choice, "").strip()
         base_url = None
         if provider_choice != "local_hf":
-            api_key = st.text_input(
+            user_api_key = st.text_input(
                 f"{provider_choice.upper()} API Key",
-                value=env_key_lookup.get(provider_choice, ""),
+                value="",
                 type="password",
-                placeholder="Paste API key (optional)",
-                help="If empty, falls back to the local HuggingFace model.",
+                placeholder="Optional: override with your own API key" if server_key else "Paste API key (optional)",
+                help="Server-side secrets are never exposed in the browser. Leave blank to use the server key (if configured) or local HuggingFace fallback.",
             )
+            # Keep server secrets strictly on the Python backend; never pre-fill into browser inputs.
+            api_key = user_api_key.strip() or server_key
+            if server_key and not user_api_key.strip():
+                st.caption("Server API key is configured securely on the backend (hidden from browser).")
             model_name = st.text_input("Model Name", value=DEFAULT_MODELS[provider_choice])
             if provider_choice == "custom":
                 base_url = st.text_input("Base URL", value="http://localhost:11434/v1")
