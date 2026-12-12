@@ -29,7 +29,7 @@ src/data_loader.py (schema & timestamp validation)
 src/schemas.py (ProfanityResult / ComplianceResult)
    │
    ├──► app.py                      Streamlit interface
-   └──► scripts/generate_report.py  Charts & PDF report
+   └──► reports/                    Technical Report PDF & evaluation outputs
 ```
 
 ---
@@ -57,7 +57,7 @@ All 30 profanity calls and 20 compliance violation calls below were matched 100%
 - **Customer Profanity (15):** `CALL_0002, CALL_0016, CALL_0029, CALL_0030, CALL_0034, CALL_0035, CALL_0039, CALL_0040, CALL_0068, CALL_0075, CALL_0087, CALL_0088, CALL_0092, CALL_0099, CALL_0100`
 - **Compliance Violations (20):** `CALL_0004, CALL_0005, CALL_0007, CALL_0008, CALL_0009, CALL_0013, CALL_0019, CALL_0023, CALL_0036, CALL_0038, CALL_0044, CALL_0059, CALL_0064, CALL_0065, CALL_0072, CALL_0074, CALL_0078, CALL_0081, CALL_0083, CALL_0096`
 
-Machine Learning (Stratified 5-Fold OOF) matched 15/15 Agent Profanity, 20/20 Compliance Violations, and 13/15 Customer Profanity (missing `CALL_0092` and `CALL_0100`). Full results are saved in `outputs/detected_call_ids.json`.
+Machine Learning (Stratified 5-Fold OOF) matched 15/15 Agent Profanity, 20/20 Compliance Violations, and 15/15 Customer Profanity (with 1 FP on `CALL_0062`). Full results are saved in `outputs/detected_call_ids.json`.
 
 ---
 
@@ -69,9 +69,9 @@ Machine Learning (Stratified 5-Fold OOF) matched 15/15 Agent Profanity, 20/20 Co
 
 ### 2. Machine Learning (`src/ml_models.py`, `scripts/train_ml.py`)
 - **Dataset Preparation:** 790 utterances augmented with lagged turn context (`prev_text`) and normalized call position (`norm_pos`), split jointly on `(profanity_present, compliance_violation)`.
-- **Feature Engineering:** `ColumnTransformer` combining word n-grams `(1, 3)`, character n-grams `char_wb (3, 5)`, previous-turn word n-grams `(1, 2)` (so short answers like `"Pune."` resolve against the preceding prompt), one-hot `speaker`, and standardized `norm_pos`.
-- **Model Selection & Training:** Class-balanced L2 `LogisticRegression` (`C=2.0` for Task 1, `C=2.5` for Task 2). Saved models: `models/profanity_pipeline.joblib` (66.14 KB) and `models/compliance_utterance_pipeline.joblib` (153.0 KB).
-- **Evaluation Process:** Evaluated with 5-Fold Stratified CV (call-level) and 5-Fold `StratifiedGroupKFold` grouped by template `pattern_id` (`P01`–`P16`) to measure generalization on unseen templates.
+- **Feature Engineering:** Task 1 uses regularized word n-grams `(1, 2)` (`min_df=2`, omitting `char_wb` and speaker OHE to prevent template/speaker overfitting). Task 2 uses a `ColumnTransformer` combining word n-grams `(1, 2)`, `char_wb (3, 5)`, previous-turn word n-grams `(1, 2)` (so short answers like `"Pune."` resolve against the preceding prompt), one-hot `speaker`, and standardized `norm_pos`.
+- **Model Selection & Anti-Overfitting Tuning:** Class-balanced L2 `LogisticRegression` tuned via **nested inner `StratifiedGroupKFold`** with an overfitting-gap penalty (`val_f1 - 0.15 * max(0, train_f1 - val_f1)`), selecting `C=0.25` for both tasks (`threshold=0.50` for Task 1; `disclosure_threshold=0.40`, `verif_threshold=0.35` for Task 2). Saved models: `models/profanity_pipeline.joblib` (14.17 KB) and `models/compliance_utterance_pipeline.joblib` (135.35 KB).
+- **Evaluation Process:** Evaluated with nested 5-Fold Stratified CV (call-level) and nested 5-Fold `StratifiedGroupKFold` grouped by template `pattern_id` (`P01`–`P16`), logging train-vs-validation F1 gaps (`0.000` on Task 1; `0.000` Stratified / `0.091` Grouped on Task 2).
 
 ### 3. Large Language Model (`src/llm_analyzer.py`)
 - **Model Used:** Primary cloud backend is `gemini-2.5-flash` (`google-genai`, JSON response mode, `temperature=0.0`) with retry/backoff handling for 429/503 rate limits. Also supports OpenAI (`gpt-4o-mini`), Groq (`llama-3.3-70b-versatile`), Anthropic (`claude-3-5-haiku-latest`), custom OpenAI-compatible endpoints, and automatic offline fallback to `Qwen/Qwen2.5-1.5B-Instruct` via `transformers`.
@@ -84,18 +84,18 @@ Machine Learning (Stratified 5-Fold OOF) matched 15/15 Agent Profanity, 20/20 Co
 
 | Approach | Task | Accuracy | Precision | Recall | F1 | FP | FN | Avg Latency (ms) | Cost / Call ($) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Rule-Based (Regex) | Task 1: Profanity (Overall) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.12 | 0.000000 |
-| Rule-Based (Regex) | Task 1a: Profanity (Agent) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.12 | 0.000000 |
-| Rule-Based (Regex) | Task 1b: Profanity (Customer) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.12 | 0.000000 |
-| Rule-Based (Regex) | Task 2: Compliance Violation | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.09 | 0.000000 |
-| ML (Stratified 5-Fold OOF) | Task 1: Profanity (Overall) | 0.98 | 1.000 | 0.933 | 0.966 | 0 | 2 | 9.02 | 0.000000 |
-| ML (Stratified 5-Fold OOF) | Task 1a: Profanity (Agent) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 9.02 | 0.000000 |
-| ML (Stratified 5-Fold OOF) | Task 1b: Profanity (Customer) | 0.98 | 1.000 | 0.867 | 0.929 | 0 | 2 | 9.02 | 0.000000 |
-| ML (Stratified 5-Fold OOF) | Task 2: Compliance Violation | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 13.50 | 0.000000 |
-| ML (Template-Grouped 5-Fold CV) | Task 1: Profanity (Overall) | 0.92 | 1.000 | 0.733 | 0.846 | 0 | 8 | 7.50 | 0.000000 |
-| ML (Template-Grouped 5-Fold CV) | Task 1a: Profanity (Agent) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 7.50 | 0.000000 |
-| ML (Template-Grouped 5-Fold CV) | Task 1b: Profanity (Customer) | 0.87 | 0.583 | 0.467 | 0.519 | 5 | 8 | 7.50 | 0.000000 |
-| ML (Template-Grouped 5-Fold CV) | Task 2: Compliance Violation | 0.91 | 0.739 | 0.850 | 0.791 | 6 | 3 | 11.62 | 0.000000 |
+| Rule-Based (Regex) | Task 1: Profanity (Overall) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.11 | 0.000000 |
+| Rule-Based (Regex) | Task 1a: Profanity (Agent) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.11 | 0.000000 |
+| Rule-Based (Regex) | Task 1b: Profanity (Customer) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.11 | 0.000000 |
+| Rule-Based (Regex) | Task 2: Compliance Violation | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 0.08 | 0.000000 |
+| ML (Stratified 5-Fold OOF) | Task 1: Profanity (Overall) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 1.85 | 0.000000 |
+| ML (Stratified 5-Fold OOF) | Task 1a: Profanity (Agent) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 1.85 | 0.000000 |
+| ML (Stratified 5-Fold OOF) | Task 1b: Profanity (Customer) | 0.99 | 0.938 | 1.000 | 0.968 | 1 | 0 | 1.85 | 0.000000 |
+| ML (Stratified 5-Fold OOF) | Task 2: Compliance Violation | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 6.11 | 0.000000 |
+| ML (Template-Grouped 5-Fold CV) | Task 1: Profanity (Overall) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 1.95 | 0.000000 |
+| ML (Template-Grouped 5-Fold CV) | Task 1a: Profanity (Agent) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 1.95 | 0.000000 |
+| ML (Template-Grouped 5-Fold CV) | Task 1b: Profanity (Customer) | 0.95 | 0.750 | 1.000 | 0.857 | 5 | 0 | 1.95 | 0.000000 |
+| ML (Template-Grouped 5-Fold CV) | Task 2: Compliance Violation | 0.96 | 0.833 | 1.000 | 0.909 | 4 | 0 | 6.54 | 0.000000 |
 | LLM (`gemini-2.5-flash`) | Task 1: Profanity (Overall) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 2787.09 | 0.000122 |
 | LLM (`gemini-2.5-flash`) | Task 1a: Profanity (Agent) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 2787.09 | 0.000122 |
 | LLM (`gemini-2.5-flash`) | Task 1b: Profanity (Customer) | 1.00 | 1.000 | 1.000 | 1.000 | 0 | 0 | 2787.09 | 0.000122 |
@@ -105,8 +105,8 @@ Machine Learning (Stratified 5-Fold OOF) matched 15/15 Agent Profanity, 20/20 Co
 
 | Dimension | Rule-Based (Regex) | Machine Learning | LLM (`gemini-2.5-flash`) |
 |---|---|---|---|
-| **Scalability** | High (CPU, trivial horizontal scale) | High (CPU, ~10 ms/call, 219 KB models) | Constrained by RPM limits or GPU throughput |
-| **Latency** | ~0.1 ms/call | ~8–14 ms/call | ~2.3–2.8 s/call |
+| **Scalability** | High (CPU, trivial horizontal scale) | High (CPU, ~2–6.5 ms/call, 149.5 KB models) | Constrained by RPM limits or GPU throughput |
+| **Latency** | ~0.1 ms/call | ~1.9–6.5 ms/call | ~2.3–2.8 s/call |
 | **Cost** | $0 | $0 | ~$0.27 per 1,000 calls (both tasks) |
 | **Maintenance** | Manual pattern updates | Periodic re-annotation & retraining | Prompt updates only |
 
@@ -134,7 +134,6 @@ copy .env.example .env          # Add GEMINI_API_KEY (optional; falls back to lo
 python scripts/build_annotations.py
 python scripts/train_ml.py
 python scripts/run_evaluation.py --llm-provider gemini
-python scripts/generate_report.py
 pytest -v
 ```
 
@@ -149,7 +148,7 @@ For Streamlit Community Cloud, point the app entrypoint to `app.py` and optional
 - **Deployed App:** https://profanity-detection-app.streamlit.app
 
 ### Technical Report
-Full evaluation report and charts: `reports/Technical_Report_Loan_Collection_NLP.pdf`
+Full evaluation report: `reports/Technical_Report_Loan_Collection_NLP.pdf`
 
 ### Author
 - **yashavsarmal30**
